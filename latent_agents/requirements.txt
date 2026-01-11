@@ -1,0 +1,34 @@
+# Latent Agent Framework Dependencies
+
+# Core
+python-dotenv>=1.0.0
+pydantic>=2.0.0
+
+# MongoDB
+pymongo>=4.6.0
+motor>=3.3.0  # Async MongoDB driver
+
+# Voyage AI (Embeddings & Reranking)
+voyageai>=0.2.0
+
+# LLM Clients
+fireworks-ai>=0.13.0
+openai>=1.0.0  # For Ollama compatibility
+
+# Data Processing
+numpy>=1.24.0
+scikit-learn>=1.3.0  # For PCA
+
+# Async
+aiohttp>=3.9.0
+
+# UI
+streamlit>=1.30.0
+plotly>=5.18.0
+
+# NeMo Agent Toolkit (from local)
+# nvidia-nat  # Will use local installation
+
+# Testing
+pytest>=7.0.0
+pytest-asyncio>=0.21.0

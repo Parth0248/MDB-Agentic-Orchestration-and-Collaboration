@@ -1,0 +1,32 @@
+# Environment variables (NEVER commit!)
+# Environment variables (NEVER commit!)
+.env
+.env.local
+.env.*.local
+
+nemo-agent-toolkit
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Tests
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Temp
+.tmp/
+*.log

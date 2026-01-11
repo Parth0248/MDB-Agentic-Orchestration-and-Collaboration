@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        body { margin: 0; overflow: hidden; background-color: #0e1117; }
+        canvas { display: block; width: 100%; height: 200px; }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+<body>
+    <canvas id="particleCanvas"></canvas>
+    <script>
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Resize canvas
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = 200;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // System State
+        let currentState = "IDLE";
+        const center = { x: canvas.width / 2, y: canvas.height / 2 };
+
+        // Constants
+        const stateParams = {
+            IDLE:       { speed: 0.5, color: '#88ccff', attraction: 0.001, coherence: 0, size: 2 },
+            LISTENING:  { speed: 1.5, color: '#aaddff', attraction: 0.02, coherence: 0.1, size: 3 },
+            PROCESSING: { speed: 4.0, color: '#ff5500', attraction: 0.05, coherence: -0.5, size: 2 },
+            SPEAKING:   { speed: 2.0, color: '#ffffff', attraction: 0.01, coherence: 0.8, size: 4 }
+        };
+
+        let currentParams = { ...stateParams.IDLE };
+
+        // Particles
+        const particles = [];
+        const numParticles = 200;
+
+        for (let i = 0; i < numParticles; i++) {
+            particles.push({
+                x: Math.random() * canvas.width,
+                y: Math.random() * canvas.height,
+                vx: (Math.random() - 0.5) * 2,
+                vy: (Math.random() - 0.5) * 2,
+                size: Math.random() * 2 + 1
+            });
+        }
+
+        // State Transition
+        window.updateState = function(newState) {
+            console.log("Transitioning to:", newState);
+            if (!stateParams[newState]) return;
+            
+            currentState = newState;
+            gsap.to(currentParams, {
+                duration: 1.5,
+                ...stateParams[newState],
+                ease: "power2.inOut"
+            });
+        };
+
+        function drawParticle(x, y, size, color) {
+            ctx.beginPath();
+            ctx.arc(x, y, size, 0, Math.PI * 2);
+            ctx.fillStyle = color;
+            ctx.fill();
+        }
+
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            // Fade trail effect
+            ctx.fillStyle = 'rgba(14, 17, 23, 0.2)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Update center
+            center.x = canvas.width / 2;
+            center.y = canvas.height / 2;
+
+            particles.forEach(p => {
+                // Velocity
+                p.x += p.vx * currentParams.speed;
+                p.y += p.vy * currentParams.speed;
+
+                // Attraction to center
+                const dx = center.x - p.x;
+                const dy = center.y - p.y;
+                p.vx += dx * currentParams.attraction;
+                p.vy += dy * currentParams.attraction;
+
+                // Coherence (flow vs chaos)
+                if (currentParams.coherence > 0) {
+                    // Flow roughly horizontal
+                    p.vx += (1 - Math.abs(p.vx)) * 0.05 * currentParams.coherence;
+                } else if (currentParams.coherence < 0) {
+                    // Chaos (random noise)
+                    p.vx += (Math.random() - 0.5) * -currentParams.coherence * 2;
+                    p.vy += (Math.random() - 0.5) * -currentParams.coherence * 2;
+                }
+
+                // Friction
+                p.vx *= 0.96;
+                p.vy *= 0.96;
+                
+                // Bounds (soft wrap)
+                if (p.x < 0) p.x = canvas.width;
+                if (p.x > canvas.width) p.x = 0;
+                if (p.y < 0) p.y = canvas.height;
+                if (p.y > canvas.height) p.y = 0;
+
+                drawParticle(p.x, p.y, p.size * (currentParams.size / 2), currentParams.color);
+            });
+        }
+
+        animate();
+
+        // Determine state from Streamlit (mocking WebSocket for now via URL hash or message)
+        // For real implementation, we'd hook into Streamlit's iframe messaging
+    </script>
+</body>
+</html>
